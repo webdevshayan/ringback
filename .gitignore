@@ -1,0 +1,19 @@
+# dependencies
+node_modules/
+
+# next.js
+.next/
+out/
+
+# env files with real secrets
+.env
+.env.local
+.env.*.local
+
+# local dev fallback store data
+data/
+
+# misc
+*.tsbuildinfo
+.DS_Store
+npm-debug.log*
