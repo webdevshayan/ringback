@@ -10,6 +10,8 @@
  * POST returns 201 with the created business, 400 on validation errors,
  * 409 when phone_to already exists.
  */
+import { timingSafeEqual } from "node:crypto";
+import { createHash } from "node:crypto";
 import { getConfig } from "@/lib/config";
 import {
   ValidationError,
@@ -39,7 +41,27 @@ export async function GET(): Promise<Response> {
   }
 }
 
+
+/** Optional write gate: set BUSINESS_API_KEY to require it (header or ?key=) on
+ * mutating endpoints. Unset keeps the documented v0.1 open behaviour. */
+function timingSafeMatch(a: string, b: string): boolean {
+  const ha = createHash("sha256").update(a).digest();
+  const hb = createHash("sha256").update(b).digest();
+  return timingSafeEqual(ha, hb);
+}
+
+function writeAuthorized(request: Request): boolean {
+  const required = process.env.BUSINESS_API_KEY;
+  if (!required) return true; // documented v0.1 behaviour
+  const given = new URL(request.url).searchParams.get("key")
+    ?? (request.headers.get("authorization") ?? "").replace(/^Bearer /, "");
+  return timingSafeMatch(given, required);
+}
+
 export async function POST(request: Request): Promise<Response> {
+  if (!writeAuthorized(request)) {
+    return Response.json({ error: "missing or invalid API key (set BUSINESS_API_KEY on the server, send it as Authorization: Bearer or ?key=)" }, { status: 401 });
+  }
   const store = getStore();
   try {
     await store.ensureSchema();
