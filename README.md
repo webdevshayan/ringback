@@ -1,6 +1,6 @@
 # ringback
 
-Every missed call texts itself back. ringback is a small open-source service for local businesses — clinics, medspas, cleaners — that hangs behind a Twilio number: a customer calls, nobody picks up, and the caller instantly gets an SMS with the business's booking link. Outside opening hours the message switches to "We're closed" plus the weekly hours, so people can book anytime instead of calling back into a void.
+Every missed call texts itself back. ringback is a small open-source service for local businesses — clinics, medspas, cleaners, that hangs behind a Twilio number: a customer calls, nobody picks up, and the caller instantly gets an SMS with the business's booking link. Outside opening hours the message switches to "We're closed" plus the weekly hours, so people can book anytime instead of calling back into a void.
 
 ## Why
 
@@ -10,7 +10,7 @@ A missed call is lost revenue. A clinic that misses twenty calls a week is not j
 
 1. A customer calls the business's Twilio number. Nobody answers, so Twilio fires a status callback to `POST /api/twilio/voice`.
 2. ringback validates the `X-Twilio-Signature` header, looks up which business owns the "To" number, and checks the business's opening hours in its own timezone (overnight windows and DST included).
-3. The caller immediately gets the right text — the missed-call message in hours, the closed message after hours — and any reply containing "book", "appointment" or "schedule" (handled by `POST /api/twilio/sms`) gets the booking link again.
+3. The caller immediately gets the right text — the missed-call message in hours, the closed message after hours, and any reply containing "book", "appointment" or "schedule" (handled by `POST /api/twilio/sms`) gets the booking link again.
 
 Everything is recorded as events (`call_missed`, `sms_sent`, `sms_inbound`, `error`), and `/stats` shows the numbers.
 
@@ -86,11 +86,11 @@ TypeScript is strict (`noUncheckedIndexedAccess` on) with zero `any`. Twilio is 
 ## Limitations / roadmap
 
 - **No auth on `/api/businesses`** — deliberately unauthenticated in v0.1 for fast wiring; anyone who can reach the deployment can list or create businesses. First roadmap item: an operator token or basic auth.
-- **No retry queue** — if the Twilio API is down at the moment of the missed call, the text is not retried; the error is logged as an `error` event only.
-- **No STOP/HELP handling** — inbound STOP is treated as a normal reply. Compliance requires keyword handling and suppression before real production use.
-- **No deposit/payment links** — "deposit links" (take a booking deposit over SMS) are on the roadmap.
-- **One message per missed call** — dedupe is by `CallSid`; a customer who calls five times gets five texts. Rate limiting per caller is future work.
-- **JSONL fallback is dev-only** — no locking, no compaction; fine for local development, not for concurrent production traffic.
+- **No retry queue**, if the Twilio API is down at the moment of the missed call, the text is not retried; the error is logged as an `error` event only.
+- **No STOP/HELP handling**, inbound STOP is treated as a normal reply. Compliance requires keyword handling and suppression before real production use.
+- **No deposit/payment links**, "deposit links" (take a booking deposit over SMS) are on the roadmap.
+- **One message per missed call**, dedupe is by `CallSid`; a customer who calls five times gets five texts. Rate limiting per caller is future work.
+- **JSONL fallback is dev-only**, no locking, no compaction; fine for local development, not for concurrent production traffic.
 
 ## License
 
