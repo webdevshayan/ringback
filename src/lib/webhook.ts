@@ -28,15 +28,28 @@ export interface WebhookRejection {
 }
 
 /**
- * Parse webhook params and validate X-Twilio-Signature when TWILIO_AUTH_TOKEN is
- * set. In mock mode (no token) the check is skipped so the flow works with zero
- * secrets.
+ * Parse webhook params and validate X-Twilio-Signature against
+ * TWILIO_AUTH_TOKEN. Fail closed: when the token is unset the webhook is
+ * rejected with 503 unless TWILIO_WEBHOOK_MOCK=1 is set explicitly, which
+ * opts into skipping signature checks for local development only.
  */
 export async function guardTwilioWebhook(request: Request): Promise<WebhookGuard | WebhookRejection> {
   const config = getConfig();
   const params = await parseTwilioParams(request);
   if (config.twilioAuthToken === null) {
-    return { ok: true, params };
+    if (process.env.TWILIO_WEBHOOK_MOCK === "1") {
+      return { ok: true, params };
+    }
+    return {
+      ok: false,
+      response: Response.json(
+        {
+          error: "webhook authentication unavailable: TWILIO_AUTH_TOKEN is unset",
+          hint: "Set TWILIO_AUTH_TOKEN so inbound webhooks can be signature-verified. For local-only testing without secrets, set TWILIO_WEBHOOK_MOCK=1 explicitly.",
+        },
+        { status: 503 },
+      ),
+    };
   }
   const signature = request.headers.get("x-twilio-signature");
   if (
