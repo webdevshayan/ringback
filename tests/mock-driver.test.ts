@@ -1,3 +1,4 @@
+process.env.TWILIO_WEBHOOK_MOCK = "1"; // explicit local-dev bypass: these tests run the webhook flow without Twilio secrets
 import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";

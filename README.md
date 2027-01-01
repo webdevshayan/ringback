@@ -36,6 +36,8 @@ Copy `.env.example` to `.env`:
 
 Modes: if **all three** Twilio variables are set, SMS goes out through the Twilio REST API (`POST https://api.twilio.com/2010-04-01/Accounts/{SID}/Messages.json`, basic auth, form-encoded — no SDK). If any is missing, ringback runs in **mock mode**. If both Turso variables are set, data goes to Turso; otherwise it falls back to a local JSONL file (`DEV_STORE_PATH`, default `data/ringback.jsonl`) and the UI shows a banner saying so.
 
+Webhook signature checks fail closed: with no `TWILIO_AUTH_TOKEN`, `/api/twilio/*` returns 503 unless `TWILIO_WEBHOOK_MOCK=1` is set explicitly (local development only).
+
 ## Mock-mode demo (no secrets)
 
 With no Twilio credentials at all, the whole flow works end-to-end. Start it (`npm run build && npm start` or `npm run dev`), then:
